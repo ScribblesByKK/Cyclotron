@@ -11,6 +11,11 @@ on:
       - ci
   workflow_dispatch:
 
+concurrency:
+  # A newer push to the same branch or pull request replaces the run still going for the older one. main and release tags are never cancelled.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   test:
     runs-on: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') && 'windows-latest' || fromJSON('["self-hosted", "Windows"]') }}
